@@ -84,21 +84,6 @@
       $("latency-value").textContent = "Unavailable";
     }
 
-    const api = window.MAINTENANCE_CONFIG?.healthChecks?.api;
-    if (!api?.enabled || !api?.url) {
-      $("api-state").textContent = "Not configured";
-      $("api-indicator").className = "service-indicator";
-    } else {
-      try {
-        const response = await fetch(api.url, { cache:"no-store" });
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        $("api-state").textContent = "Operational";
-        $("api-indicator").className = "service-indicator ok";
-      } catch {
-        $("api-state").textContent = "Unreachable";
-        $("api-indicator").className = "service-indicator bad";
-      }
-    }
     $("checked-at").textContent = "Last checked " + new Date().toLocaleTimeString();
     if (button) { button.disabled = false; button.textContent = "↻ Refresh checks"; }
     checking = false;
