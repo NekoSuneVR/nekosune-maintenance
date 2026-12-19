@@ -1,0 +1,10 @@
+services:
+  nekosune-maintenance:
+    image: nginx:alpine
+    container_name: nekosune-maintenance
+    restart: unless-stopped
+    ports:
+      - "8088:80"
+    volumes:
+      - ../:/usr/share/nginx/html:ro
+      - ./nginx-maintenance.conf:/etc/nginx/conf.d/default.conf:ro
