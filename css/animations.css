@@ -1,0 +1,4 @@
+@keyframes equalize { from { height: 4px; opacity: .45; } to { height: 25px; opacity: 1; } }
+@keyframes orbit-spin { to { transform: rotateX(66deg) rotateZ(336deg); } }
+.orbit-a { animation: orbit-spin 22s linear infinite; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
