@@ -30,7 +30,7 @@ Edit the corresponding messages, progress percentage, and last-updated text.
 
 ## 2. Configure music
 
-Add direct HTTPS audio URLs to `music.playlist` in `js/config.js`:
+The player uses the same `public/audios` library from the `NoxivyaVTSite` branch of `nekowebsite`. The maintenance Nginx deployment proxies `/audios/` to `https://noxivyavt.site/audios/`, keeping playback same-origin for real AudioLink analysis. The complete playlist is maintained in `js/config.js`.
 
 ```js
 music: {
