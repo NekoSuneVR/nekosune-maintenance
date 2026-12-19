@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d0b">
-  <meta name="description" content="NekoSuneVR service status and maintenance information.">
+  <meta name="description" content="NekoSuneVR live service status and maintenance information.">
   <title>Service Update | NekoSuneVR</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
@@ -15,16 +15,11 @@
   <script src="js/maintenance.js" defer></script>
 </head>
 <body>
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
-  <div class="grid-overlay"></div>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div class="grid-overlay"></div>
   <main class="page-shell">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="NekoSuneVR home">
-        <img src="assets/logo.svg" alt="" class="brand-logo">
-        <span>NEKOSUNE<span class="brand-accent">VR</span></span>
-      </a>
-      <span class="topbar-label"><span class="live-dot"></span> SERVICE NOTICE</span>
+      <a class="brand" href="#" aria-label="NekoSuneVR home"><img src="assets/logo.svg" alt="" class="brand-logo"><span>NEKOSUNE<span class="brand-accent">VR</span></span></a>
+      <div class="topbar-actions"><span class="topbar-label"><span class="live-dot"></span> LIVE SERVICE NOTICE</span><button class="subtle-button" id="visual-mode" type="button" aria-pressed="false">✦ Visual mode</button></div>
     </header>
 
     <section class="hero-card" aria-labelledby="page-title">
@@ -33,49 +28,48 @@
         <p class="eyebrow" id="eyebrow">WE'LL BE BACK SOON</p>
         <h1 id="page-title">Making things<br><span>better.</span></h1>
         <p class="intro" id="main-message">We're currently carrying out maintenance to improve your experience. Thank you for your patience.</p>
-        <div class="notice-meta">
-          <div><span class="meta-label">CURRENT STATUS</span><strong id="status-detail">Maintenance in progress</strong></div>
-          <div><span class="meta-label">LAST UPDATED</span><strong id="last-updated">Updating…</strong></div>
-        </div>
+        <div class="notice-meta"><div><span class="meta-label">CURRENT STATUS</span><strong id="status-detail">Maintenance in progress</strong></div><div><span class="meta-label">LAST UPDATED</span><strong id="last-updated">Updating…</strong></div></div>
         <div class="progress-track" aria-label="Maintenance progress"><span id="progress-bar"></span></div>
         <p class="progress-caption" id="progress-caption">Our team is working on it.</p>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
-        <div class="core"><div class="core-inner"></div></div>
-        <div class="art-spark spark-a"></div><div class="art-spark spark-b"></div><div class="art-spark spark-c"></div>
-        <div class="art-label">SYSTEM<br>UPDATE</div>
-      </div>
+      <div class="hero-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="core"><div class="core-inner"></div></div><div class="art-spark spark-a"></div><div class="art-spark spark-b"></div><div class="art-spark spark-c"></div><div class="art-label">SYSTEM<br>UPDATE</div></div>
     </section>
 
     <section class="lower-grid">
       <article class="panel status-panel">
         <div class="panel-heading"><div><p class="eyebrow">LIVE OVERVIEW</p><h2>Service status</h2></div><span class="panel-icon">⌁</span></div>
-        <div class="service-row"><span class="service-name"><span class="service-indicator" id="web-indicator"></span> Website</span><span class="service-state" id="web-state">Checking</span></div>
-        <div class="service-row"><span class="service-name"><span class="service-indicator" id="api-indicator"></span> API / Services</span><span class="service-state" id="api-state">Not configured</span></div>
-        <p class="small-note" id="health-note">Service checks are informational and may be disabled by the site administrator.</p>
+        <div class="service-row"><span class="service-name"><span class="service-indicator" id="web-indicator"></span><span>Website <small id="web-host">Detecting host…</small></span></span><span class="service-state" id="web-state">Checking</span></div>
+        <div class="service-row"><span class="service-name"><span class="service-indicator" id="api-indicator"></span>API / Services</span><span class="service-state" id="api-state">Not configured</span></div>
+        <div class="host-details">
+          <div><span class="meta-label">CURRENT HOST</span><strong id="host-value">—</strong></div>
+          <div><span class="meta-label">PROTOCOL</span><strong id="protocol-value">—</strong></div>
+          <div><span class="meta-label">RESPONSE TIME</span><strong id="latency-value">—</strong></div>
+          <div><span class="meta-label">SESSION TIME</span><strong id="session-value">00:00</strong></div>
+        </div>
+        <div class="status-actions"><button class="subtle-button" id="refresh-status" type="button">↻ Refresh checks</button><span id="checked-at">Waiting for first check</span></div>
+        <p class="small-note" id="health-note">Website status checks the domain you're currently visiting. API checks can be configured in js/config.js.</p>
       </article>
 
       <article class="panel music-panel">
-        <div class="panel-heading"><div><p class="eyebrow">TAKE A MOMENT</p><h2>While you wait</h2></div><span class="panel-icon">♫</span></div>
-        <div class="track-info"><div class="album-art"><span>NS</span></div><div class="track-copy"><strong id="track-title">Ambient Interlude</strong><span id="track-artist">NekoSuneVR</span></div></div>
+        <div class="panel-heading"><div><p class="eyebrow">AUDIO EXPERIENCE</p><h2>While you wait</h2></div><span class="panel-icon">♫</span></div>
+        <div class="track-info"><div class="album-art" id="album-art"><span>NS</span></div><div class="track-copy"><strong id="track-title">Loading playlist…</strong><span id="track-artist">NekoSuneVR</span></div><span class="track-count" id="track-count">— / —</span></div>
+        <canvas class="audio-visualizer" id="audio-visualizer" height="84" aria-label="Music visualiser"></canvas>
         <div class="visualizer" id="visualizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="track-progress"><span id="current-time">0:00</span><input id="track-seek" type="range" min="0" max="1000" value="0" aria-label="Seek through track"><span id="duration-time">0:00</span></div>
         <div class="player-controls">
-          <button class="icon-button" id="previous-track" type="button" aria-label="Previous track">|◀</button>
+          <button class="icon-button" id="previous-track" type="button" aria-label="Previous track" title="Previous track">|◀</button>
+          <button class="icon-button" id="shuffle-toggle" type="button" aria-label="Toggle shuffle" aria-pressed="false" title="Shuffle">⤨</button>
           <button class="play-button" id="play-toggle" type="button" aria-label="Play music">▶</button>
-          <button class="icon-button" id="next-track" type="button" aria-label="Next track">▶|</button>
-          <button class="icon-button volume-button" id="mute-toggle" type="button" aria-label="Mute music">◖))</button>
+          <button class="icon-button" id="next-track" type="button" aria-label="Next track" title="Next track">▶|</button>
+          <button class="icon-button" id="mute-toggle" type="button" aria-label="Mute music" title="Mute">◖))</button>
         </div>
-        <div class="volume-row"><label for="volume-slider">VOLUME</label><input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.45"></div>
-        <p class="small-note" id="music-note">Press play to start. Your browser may block autoplay until you interact with the page.</p>
-        <audio id="music-audio" preload="none"></audio>
+        <div class="volume-row"><label for="volume-slider">VOLUME</label><input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.45"><span id="volume-value">45%</span></div>
+        <p class="small-note" id="music-note">Press play to start. Tracks automatically advance and loop back to the beginning.</p>
+        <audio id="music-audio" preload="metadata"></audio>
       </article>
     </section>
 
-    <footer class="footer">
-      <span>© <span id="year"></span> NekoSuneVR</span>
-      <span>Thank you for your patience.</span>
-    </footer>
+    <footer class="footer"><span>© <span id="year"></span> NekoSuneVR</span><span id="footer-host">Serving this page</span><span>Thank you for your patience.</span></footer>
   </main>
 </body>
 </html>
