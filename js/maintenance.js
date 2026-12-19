@@ -24,3 +24,13 @@
     return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   }
 })();
+
+  const visualModeButton = document.getElementById("visual-mode");
+  if (visualModeButton) {
+    visualModeButton.addEventListener("click", () => {
+      const enabled = document.body.classList.toggle("visual-mode");
+      visualModeButton.classList.toggle("active", enabled);
+      visualModeButton.setAttribute("aria-pressed", String(enabled));
+      visualModeButton.textContent = enabled ? "✦ Visual mode on" : "✦ Visual mode";
+    });
+  }
