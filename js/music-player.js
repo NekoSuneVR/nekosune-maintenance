@@ -12,8 +12,9 @@
   const shuffleButton = $("shuffle-toggle"), repeatButton = $("repeat-toggle");
   const seek = $("track-seek"), note = $("music-note");
   const canvas = $("audio-visualizer"), ctx = canvas?.getContext("2d");
-  const tracks = (config.playlist || []).filter(track => track.url && (/^https:\/\//i.test(track.url) || track.url.startsWith("/audios/")));
-  let index = 0, shuffle = false, repeat = "all", seeking = false;
+  const fallbackTracks = (config.playlist || []).filter(track => track.url && (/^https:\/\//i.test(track.url) || track.url.startsWith("/audios/")));
+  let tracks = [...fallbackTracks];
+  let index = 0, shuffle = false, repeat = config.repeat || "all", seeking = false;
   let audioContext = null, analyser = null, source = null, animationFrame = 0;
   let audioLink = null;
 
@@ -35,16 +36,25 @@
     }
     const track = tracks[index];
     title.textContent = track.title || "Untitled track";
-    artist.textContent = track.artist || "NEFFEX";
+    artist.textContent = [track.artist, track.album].filter(Boolean).join(" · ") || "NoxivyaVT Audio Library";
     $("track-count").textContent = (index + 1) + " / " + tracks.length;
     const art = $("album-art");
     art.replaceChildren();
-    const span = document.createElement("span");
-    span.textContent = "NE";
-    art.append(span);
+    if (track.cover) {
+      const image = document.createElement("img");
+      image.src = track.cover;
+      image.alt = (track.album || track.title || "Album") + " cover";
+      image.loading = "lazy";
+      image.onerror = () => { art.replaceChildren(); const fallback = document.createElement("span"); fallback.textContent = "NE"; art.append(fallback); };
+      art.append(image);
+    } else {
+      const span = document.createElement("span");
+      span.textContent = "NE";
+      art.append(span);
+    }
     audio.pause();
-    audio.crossOrigin = config.allowCrossOriginAnalysis ? "anonymous" : null;
-    audio.src = track.url;
+    audio.removeAttribute("crossorigin");
+    audio.src = track.url || track.src;
     audio.load();
     seek.value = "0";
     $("current-time").textContent = "0:00";
@@ -53,10 +63,59 @@
     resetAudioLinkLevels();
   }
 
+  async function refreshAudioLibrary({ initial = false } = {}) {
+    const current = tracks[index];
+    const currentId = current?.id || current?.url || current?.src;
+    try {
+      const response = await fetch(config.libraryEndpoint || "/api/audio-library", {
+        method: "GET", cache: "no-store", headers: { "Accept": "application/json" }
+      });
+      if (!response.ok) throw new Error("Audio library returned HTTP " + response.status);
+      const payload = await response.json();
+      if (!Array.isArray(payload.tracks)) throw new Error("Audio library response has no tracks array");
+      const discovered = payload.tracks
+        .filter(track => track && typeof track.src === "string" && track.src.startsWith("/audios/"))
+        .map(track => ({
+          id: String(track.id || track.src),
+          title: String(track.title || track.id || "Untitled track"),
+          artist: String(track.artist || "NoxivyaVT"),
+          album: String(track.album || ""),
+          cover: typeof track.cover === "string" && track.cover.startsWith("/") ? track.cover : null,
+          src: track.src,
+          url: track.src
+        }));
+      if (!discovered.length) throw new Error("Audio library returned no playable tracks");
+      const previousCount = tracks.length;
+      const previousId = currentId;
+      tracks = discovered;
+      const nextIndex = previousId ? tracks.findIndex(track => track.id === previousId || track.src === previousId) : -1;
+      const currentStillExists = nextIndex >= 0;
+      if (currentStillExists) index = nextIndex;
+      else index = Math.min(index, tracks.length - 1);
+      if (initial || !currentStillExists) showTrack();
+      else {
+        $("track-count").textContent = (index + 1) + " / " + tracks.length;
+        updateMediaSession(tracks[index]);
+      }
+      if (initial || previousCount !== tracks.length) {
+        note.textContent = tracks.length + " tracks loaded from the live NoxivyaVT audio library.";
+      }
+      return true;
+    } catch (error) {
+      if (!tracks.length) tracks = [...fallbackTracks];
+      if (initial) {
+        if (tracks.length) showTrack();
+        note.textContent = "Live audio library unavailable; using the saved playlist. " + error.message;
+      }
+      return false;
+    }
+  }
+
   function updateMediaSession(track) {
     if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: track.title, artist: track.artist || "NEFFEX", album: track.album || "NoxivyaVT Audio Library"
+      title: track.title, artist: track.artist || "NoxivyaVT", album: track.album || "NoxivyaVT Audio Library",
+      artwork: track.cover ? [{ src: track.cover, sizes: "512x512", type: "image/jpeg" }] : []
     });
   }
 
@@ -297,4 +356,8 @@
   });
   window.addEventListener("resize",draw);
   showTrack();draw();
+  refreshAudioLibrary({ initial: true }).then(() => {
+    window.setInterval(() => refreshAudioLibrary(), Number(config.refreshMs) > 0 ? Number(config.refreshMs) : 300000);
+  });
+  window.addEventListener("focus", () => refreshAudioLibrary());
 })();
