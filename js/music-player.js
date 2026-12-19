@@ -128,6 +128,9 @@
     audioLink.previousLevels=[0,0,0,0];audioLink.fluxBaselines=[.006,.006,.006,.006];
     audioLink.impulses=[0,0,0,0];audioLink.filtered=[0,0,0,0];
     audioLink.previous.fill(0);audioLink.pulse=0;audioLink.energy=0;audioLink.gain=1;
+    const root=document.documentElement;
+    ["bass","low","mid","treble","bass-filtered","low-filtered","mid-filtered","treble-filtered","energy","glow","bass-pulse"].forEach(k=>root.style.setProperty("--al-"+k,"0"));
+    root.style.setProperty("--al-auto-gain","1");
   }
   function resetAudioLinkCss() {
     const root=document.documentElement;delete root.dataset.audiolink;
@@ -222,7 +225,7 @@
   }
   function pause() {
     audio.pause();playButton.textContent="▶";playButton.setAttribute("aria-label","Play music");
-    cancelAnimationFrame(animationFrame);draw();
+    cancelAnimationFrame(animationFrame);resetAudioLinkLevels();draw();
   }
   function changeTrack(direction,autoplay=!audio.paused) {
     if(!tracks.length)return;
@@ -232,7 +235,6 @@
     showTrack();if(autoplay)play();
   }
   function next() {
-    if(repeat==="one"){audio.currentTime=0;if(!audio.paused)play();return;}
     if(index===tracks.length-1&&repeat==="off"){pause();audio.currentTime=0;return;}
     changeTrack(1,true);
   }
