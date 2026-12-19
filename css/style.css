@@ -184,3 +184,5 @@ html[data-audiolink="active"] .play-button {
   html[data-audiolink="active"] .album-art,
   html[data-audiolink="active"] .play-button { transform:none; transition:none; }
 }
+
+#repeat-toggle.active { color:var(--green-bright); text-shadow:0 0 12px var(--green); }
