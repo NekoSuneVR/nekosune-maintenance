@@ -2,123 +2,148 @@
   const config = window.MAINTENANCE_CONFIG?.music;
   const audio = document.getElementById("music-audio");
   const panel = document.querySelector(".music-panel");
-  if (!config || !audio || !config.enabled) {
-    if (panel) panel.hidden = true;
-    return;
-  }
+  if (!config || !audio || !config.enabled) { if (panel) panel.hidden = true; return; }
 
-  const title = document.getElementById("track-title");
-  const artist = document.getElementById("track-artist");
-  const playButton = document.getElementById("play-toggle");
-  const previousButton = document.getElementById("previous-track");
-  const nextButton = document.getElementById("next-track");
-  const muteButton = document.getElementById("mute-toggle");
-  const volumeSlider = document.getElementById("volume-slider");
-  const visualizer = document.getElementById("visualizer");
-  const note = document.getElementById("music-note");
-  const tracks = (config.playlist || []).filter(track => track.url && /^(https?:)?\\/\\//i.test(track.url));
-  let index = 0;
-  let audioContext = null;
-  let analyser = null;
-  let source = null;
-  let animationFrame = 0;
+  const $ = id => document.getElementById(id);
+  const title = $("track-title"), artist = $("track-artist");
+  const playButton = $("play-toggle"), previousButton = $("previous-track"), nextButton = $("next-track");
+  const muteButton = $("mute-toggle"), volumeSlider = $("volume-slider"), volumeValue = $("volume-value");
+  const shuffleButton = $("shuffle-toggle"), seek = $("track-seek"), note = $("music-note");
+  const canvas = $("audio-visualizer"), ctx = canvas?.getContext("2d");
+  const tracks = (config.playlist || []).filter(track => track.url && /^https:\/\//i.test(track.url));
+  let index = 0, shuffle = false, audioContext = null, analyser = null, source = null;
+  let animationFrame = 0, failedAttempts = 0, seeking = false;
 
   audio.volume = Math.min(1, Math.max(0, Number(config.volume ?? 0.45)));
-  if (volumeSlider) volumeSlider.value = String(audio.volume);
+  volumeSlider.value = String(audio.volume);
+  volumeValue.textContent = Math.round(audio.volume * 100) + "%";
 
-  function setPlayingUi(playing) {
-    playButton.textContent = playing ? "Ⅱ" : "▶";
-    playButton.setAttribute("aria-label", playing ? "Pause music" : "Play music");
-    visualizer.classList.toggle("playing", playing);
-  }
+  const time = value => {
+    if (!Number.isFinite(value)) return "0:00";
+    return Math.floor(value / 60) + ":" + String(Math.floor(value % 60)).padStart(2, "0");
+  };
 
   function showTrack() {
     if (!tracks.length) {
       title.textContent = "No music configured";
-      artist.textContent = "Add direct audio URLs in js/config.js";
-      note.textContent = "Add MP3, OGG or WAV audio URLs to the playlist configuration.";
+      artist.textContent = "Add HTTPS audio URLs in js/config.js";
+      note.textContent = "Add direct MP3, OGG, WAV or supported stream URLs to the playlist.";
       playButton.disabled = true;
       return;
     }
     const track = tracks[index];
     title.textContent = track.title || "Untitled track";
     artist.textContent = track.artist || "NekoSuneVR";
+    $("track-count").textContent = (index + 1) + " / " + tracks.length;
+    const art = $("album-art");
+    art.replaceChildren();
+    if (track.artwork) {
+      const img = document.createElement("img");
+      img.src = track.artwork; img.alt = ""; art.append(img);
+    } else {
+      const span = document.createElement("span"); span.textContent = "NS"; art.append(span);
+    }
+    audio.crossOrigin = track.cors ? "anonymous" : null;
     audio.src = track.url;
     audio.load();
-    note.textContent = `Track ${index + 1} of ${tracks.length} · Auto-next is enabled.`;
+    seek.value = "0";
+    $("current-time").textContent = "0:00";
+    $("duration-time").textContent = "0:00";
   }
 
-  function startVisualizer() {
-    if (!analyser) return;
-    const bars = [...visualizer.querySelectorAll("i")];
-    const data = new Uint8Array(analyser.frequencyBinCount);
-    const draw = () => {
-      analyser.getByteFrequencyData(data);
-      bars.forEach((bar, i) => {
-        const value = data[Math.floor(i * data.length / bars.length)] / 255;
-        bar.style.height = `${Math.max(4, 4 + value * 28)}px`;
-        bar.style.opacity = String(0.45 + value * 0.55);
-      });
-      animationFrame = requestAnimationFrame(draw);
-    };
-    cancelAnimationFrame(animationFrame);
-    draw();
-  }
-
-  function setupAudioAnalysis() {
-    if (audioContext || !window.AudioContext) return;
-    const trackUrl = new URL(tracks[index].url, window.location.href);
-    const sameOrigin = trackUrl.origin === window.location.origin;
-    if (!sameOrigin && !config.allowCrossOriginAnalysis) {
-      note.textContent = "Audio is playing. Live spectrum mode needs same-origin audio or CORS enabled on the audio host.";
-      return;
-    }
+  function setupAnalyser() {
+    if (audioContext || !(window.AudioContext || window.webkitAudioContext)) return;
+    const track = tracks[index];
+    const sameOrigin = new URL(track.url, location.href).origin === location.origin;
+    if (!sameOrigin && !track.cors) return;
     try {
-      audio.crossOrigin = "anonymous";
-      audioContext = new AudioContext();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioContext = new AudioContextClass();
       analyser = audioContext.createAnalyser();
       analyser.fftSize = 128;
       source = audioContext.createMediaElementSource(audio);
       source.connect(analyser);
       analyser.connect(audioContext.destination);
-    } catch {
-      analyser = null;
+    } catch { audioContext = null; analyser = null; }
+  }
+
+  function draw() {
+    if (!ctx || !canvas) return;
+    const width = canvas.clientWidth || 480, height = canvas.clientHeight || 84;
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+      canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    const count = 48, gap = 3, bar = (width - gap * (count - 1)) / count;
+    const data = new Uint8Array(analyser?.frequencyBinCount || count);
+    if (analyser && !audio.paused) analyser.getByteFrequencyData(data);
+    const now = performance.now() / 460;
+    for (let i = 0; i < count; i++) {
+      const level = analyser ? data[Math.floor(i * data.length / count)] / 255 :
+        (audio.paused ? .045 : .12 + Math.abs(Math.sin(now + i * .43)) * .32 + Math.abs(Math.sin(now * .63 + i * .19)) * .14);
+      const h = Math.max(3, level * (height - 10));
+      const gradient = ctx.createLinearGradient(0, (height - h) / 2, 0, (height + h) / 2);
+      gradient.addColorStop(0, "#b0ffca"); gradient.addColorStop(1, "#20bd68");
+      ctx.fillStyle = gradient; ctx.globalAlpha = .55 + level * .45;
+      ctx.beginPath(); ctx.roundRect(i * (bar + gap), (height - h) / 2, bar, h, 3); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function animate() {
+    draw();
+    if (!audio.paused) animationFrame = requestAnimationFrame(animate);
   }
 
   async function play() {
     if (!tracks.length) return;
     try {
       if (!audio.src) showTrack();
-      setupAudioAnalysis();
+      setupAnalyser();
       if (audioContext?.state === "suspended") await audioContext.resume();
       await audio.play();
-      setPlayingUi(true);
-      if (analyser) startVisualizer();
-      else note.textContent = `Now playing · Track ${index + 1} of ${tracks.length} · Automatic playlist is on.`;
+      playButton.textContent = "Ⅱ";
+      playButton.setAttribute("aria-label", "Pause music");
+      $("visualizer").classList.add("playing");
+      note.textContent = "Now playing · Automatic next track and playlist repeat are enabled.";
+      cancelAnimationFrame(animationFrame); animate();
     } catch {
-      note.textContent = "Playback could not start. Check the audio URL and whether the audio host permits playback.";
-      setPlayingUi(false);
+      note.textContent = "Playback could not start. Check the audio URL and whether the host permits direct playback.";
+      pause();
     }
   }
 
   function pause() {
     audio.pause();
-    setPlayingUi(false);
-    cancelAnimationFrame(animationFrame);
+    playButton.textContent = "▶";
+    playButton.setAttribute("aria-label", "Play music");
+    $("visualizer").classList.remove("playing");
+    cancelAnimationFrame(animationFrame); draw();
   }
 
-  function changeTrack(direction) {
+  function changeTrack(direction, autoplay = !audio.paused) {
     if (!tracks.length) return;
-    const wasPlaying = !audio.paused;
-    index = (index + direction + tracks.length) % tracks.length;
+    if (shuffle && direction > 0 && tracks.length > 1) {
+      let next = index;
+      while (next === index) next = Math.floor(Math.random() * tracks.length);
+      index = next;
+    } else index = (index + direction + tracks.length) % tracks.length;
+    failedAttempts = 0;
     showTrack();
-    if (wasPlaying) play();
+    if (autoplay) play();
   }
 
   playButton.addEventListener("click", () => audio.paused ? play() : pause());
   previousButton.addEventListener("click", () => changeTrack(-1));
   nextButton.addEventListener("click", () => changeTrack(1));
+  shuffleButton.addEventListener("click", () => {
+    shuffle = !shuffle;
+    shuffleButton.classList.toggle("active", shuffle);
+    shuffleButton.setAttribute("aria-pressed", String(shuffle));
+    note.textContent = shuffle ? "Shuffle is on · Random track order." : "Shuffle is off · Playlist order.";
+  });
   muteButton.addEventListener("click", () => {
     audio.muted = !audio.muted;
     muteButton.textContent = audio.muted ? "◖×" : "◖))";
@@ -126,26 +151,35 @@
   });
   volumeSlider.addEventListener("input", () => {
     audio.volume = Number(volumeSlider.value);
-    if (audio.volume > 0 && audio.muted) {
-      audio.muted = false;
-      muteButton.textContent = "◖))";
-    }
+    volumeValue.textContent = Math.round(audio.volume * 100) + "%";
+    if (audio.volume > 0 && audio.muted) { audio.muted = false; muteButton.textContent = "◖))"; }
   });
-  audio.addEventListener("play", () => setPlayingUi(true));
-  audio.addEventListener("pause", () => setPlayingUi(false));
-  audio.addEventListener("ended", () => {
-    if (!tracks.length) return;
-    index = (index + 1) % tracks.length;
-    showTrack();
-    play();
+  seek.addEventListener("input", () => {
+    seeking = true;
+    if (Number.isFinite(audio.duration)) audio.currentTime = Number(seek.value) / 1000 * audio.duration;
   });
+  seek.addEventListener("change", () => { seeking = false; });
+  audio.addEventListener("timeupdate", () => {
+    $("current-time").textContent = time(audio.currentTime);
+    if (!seeking && Number.isFinite(audio.duration) && audio.duration > 0) seek.value = String(Math.round(audio.currentTime / audio.duration * 1000));
+  });
+  audio.addEventListener("loadedmetadata", () => { $("duration-time").textContent = time(audio.duration); });
+  audio.addEventListener("ended", () => changeTrack(1, true));
   audio.addEventListener("error", () => {
-    note.textContent = "This track failed to load. Skipping to the next track…";
-    if (tracks.length > 1) {
-      index = (index + 1) % tracks.length;
-      showTrack();
-      if (!audio.paused) play();
+    if (!tracks.length) return;
+    failedAttempts++;
+    if (failedAttempts < tracks.length) {
+      note.textContent = "Track unavailable. Skipping to the next song…";
+      index = (index + 1) % tracks.length; showTrack(); play();
+    } else {
+      note.textContent = "The playlist could not be loaded. Check the configured audio URLs.";
+      pause();
     }
   });
-  showTrack();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && audioContext?.state === "running") audioContext.suspend();
+    else if (!document.hidden && !audio.paused && audioContext?.state === "suspended") audioContext.resume();
+  });
+  window.addEventListener("resize", draw);
+  showTrack(); draw();
 })();
