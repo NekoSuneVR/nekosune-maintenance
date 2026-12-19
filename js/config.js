@@ -1,7 +1,7 @@
 /*
  * Site configuration. Edit this file to customise the page.
- * Music URLs must be direct HTTPS audio-file or stream URLs.
- * Same-origin audio supports live spectrum analysis. Remote audio needs CORS enabled on its host for analysis; playback itself may still work without it.
+ * The live playlist is loaded from the same-origin audio-library API.
+ * The configured playlist is a fallback for temporary API outages.
  */
 window.MAINTENANCE_CONFIG = {
   mode: "maintenance", // maintenance | outage | degraded | recovery | offline
