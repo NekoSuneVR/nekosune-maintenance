@@ -7,7 +7,6 @@ A standalone, responsive maintenance and service-status page with a playlist pla
 - Maintenance, outage, degraded, recovery and offline page modes.
 - Live website check against the exact page/domain currently being visited.
 - Current hostname, protocol, browser response time and visitor session timer.
-- Optional API/service health check.
 - Full 39-track NEFFEX library from the NoxivyaVT website.
 - Playlist controls, previous/next, volume, mute, seek, shuffle and repeat off/all/one.
 - AudioLink-compatible four-band analysis (bass, low-mid, high-mid and treble), adaptive gain, spectral-flux beat detection and bass-pulse response.
@@ -30,25 +29,17 @@ Edit the corresponding messages, progress percentage, and last-updated text.
 
 ## 2. Configure music
 
-The player uses the same `public/audios` library from the `NoxivyaVTSite` branch of `nekowebsite`. The maintenance Nginx deployment proxies `/audios/` to `https://noxivyavt.site/audios/`, keeping playback same-origin for real AudioLink analysis. The complete playlist is maintained in `js/config.js`.
+The maintenance player uses the 39 MP3 tracks in `public/audios` from `NekoSuneVR/nekowebsite`, branch `NoxivyaVTSite`. The playlist and track labels are configured in `js/config.js`.
 
-The complete 39-track NEFFEX playlist is already configured in `js/config.js`. Track URLs use the same-origin `/audios/` path; do not replace them with direct cross-origin URLs unless the audio host explicitly permits CORS analysis.
+Track URLs use same-origin paths such as `/audios/A%20Year%20Ago%20-%20NEFFEX.mp3`. The included Nginx configuration reverse-proxies `/audios/` to `https://noxivyavt.site/audios/`. This lets the browser play the music and read its live spectrum without depending on cross-origin CORS headers.
 
-The maintenance Nginx configuration reverse-proxies that path to `https://noxivyavt.site/audios/`. This is important: it lets the browser play the music and lets Web Audio read the spectrum for the real-time AudioLink effects without relying on cross-origin CORS headers.
+The player includes previous/next, seek, volume, mute, shuffle, and three repeat modes: off, playlist, and current track. Browsers commonly block autoplay, so visitors must press Play once.
 
+### AudioLink visual response
 
+The player follows the browser-side AudioLink mechanism used by NoxivyaVT: bass, low-mid, high-mid and treble frequency bands; adaptive gain and noise floors; spectral-flux beat detection; transient impulses; bass pulses; smoothed energy; and CSS-driven page lighting.
 
-The maintenance page includes the 39 MP3 tracks from `NekoSuneVR/nekowebsite` on branch `NoxivyaVTSite`, served from `https://noxivyavt.site/audios/`. The player supports repeat off, repeat playlist and repeat current track, plus shuffle.
-
-Supported formats depend on the browser and host; MP3, OGG and WAV are widely supported. A URL must point directly to an audio file or compatible audio stream, not a normal webpage or share page.
-
-### Audio visualiser and AudioLink
-
-The player ports the NoxivyaVT website's browser-side AudioLink mechanism: four frequency bands, adaptive gain, adaptive noise floors and peaks, spectral-flux beat detection, transient impulses, bass pulses, smoothed energy and reactive page lighting. Audio is served through the included same-origin Nginx `/audios/` proxy, so the analyser does not depend on third-party CORS headers.
-
-### AudioLink scope
-
-This ports the NoxivyaVT website's browser-side AudioLink mechanism and visual response. It reacts to the music playing in this webpage; it does **not** transmit audio into a VRChat world or drive VRChat AudioLink shaders.
+This is a webpage visualiser. It does not transmit audio into a VRChat world or drive VRChat AudioLink shaders.
 
 ## 3. Live host status
 
