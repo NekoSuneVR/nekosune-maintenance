@@ -12,7 +12,7 @@
   const shuffleButton = $("shuffle-toggle"), repeatButton = $("repeat-toggle");
   const seek = $("track-seek"), note = $("music-note");
   const canvas = $("audio-visualizer"), ctx = canvas?.getContext("2d");
-  const tracks = (config.playlist || []).filter(track => track.url && /^https:\/\//i.test(track.url));
+  const tracks = (config.playlist || []).filter(track => track.url && (/^https:\/\//i.test(track.url) || track.url.startsWith("/audios/")));
   let index = 0, shuffle = false, repeat = "all", seeking = false;
   let audioContext = null, analyser = null, source = null, animationFrame = 0;
   let audioLink = null;
