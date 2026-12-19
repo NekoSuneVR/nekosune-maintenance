@@ -58,9 +58,9 @@ window.MAINTENANCE_CONFIG = {
     enabled: true,
     volume: 0.45,
     playlist: [
-      { title: "Add your first track", artist: "NekoSuneVR", url: "" },
-      { title: "Second track", artist: "NekoSuneVR", url: "" },
-      { title: "Third track", artist: "NekoSuneVR", url: "" }
+      { title: "A year ago", artist: "NEFFEX", url: "https://noxivyavt.site/audios/A%20Year%20Ago%20-%20NEFFEX.mp3" },
+      { title: "As You Fade Away", artist: "NEFFEX", url: "https://noxivyavt.site/audios/As%20You%20Fade%20Away%20-%20NEFFEX.mp3" },
+      { title: "Believe", artist: "NEFFEX", url: "https://noxivyavt.site/audios/Believe%20-%20NEFFEX.mp3" }
     ]
   }
 };
