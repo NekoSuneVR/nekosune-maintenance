@@ -57,7 +57,9 @@
       art.append(span);
     }
     audio.pause();
-    audio.removeAttribute("crossorigin");
+    // Required for cross-origin Web Audio analyser access. The audio host must
+    // return Access-Control-Allow-Origin for this request.
+    audio.crossOrigin = "anonymous";
     audio.src = track.url || track.src;
     audio.load();
     seek.value = "0";
@@ -138,15 +140,8 @@
   }
 
   function setupAudioLink() {
-    // Cross-origin media routed through Web Audio can be muted by browser CORS
-    // protections. Let the native audio element play those URLs directly.
-    try {
-      const mediaOrigin = new URL(audio.currentSrc || audio.src, location.href).origin;
-      if (mediaOrigin !== location.origin) {
-        resetAudioLinkCss();
-        return;
-      }
-    } catch { return; }
+    // Cross-origin audio is analyser-safe when the media element uses
+    // crossorigin="anonymous" and the audio server sends ACAO: *.
     if (audioContext || !(window.AudioContext || window.webkitAudioContext)) return;
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
