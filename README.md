@@ -48,13 +48,7 @@ Supported formats depend on the browser and host; MP3, OGG and WAV are widely su
 
 ### Audio visualiser and CORS
 
-The page can read the live audio spectrum when the audio file is hosted on the same origin as this page. For a remote audio host, that host must return a suitable `Access-Control-Allow-Origin` header. If the remote host supports CORS, mark that individual track:
-
-```js
-{ title: "Remote track", artist: "Artist", url: "https://audio.example.com/track.mp3", cors: true }
-```
-
-Only set `cors: true` when the audio host actually permits cross-origin requests. Otherwise the browser may block playback. Tracks without audio-analysis permission still play normally and use the animated visual fallback.
+The page can read the live audio spectrum when the audio file is hosted on the same origin as this page. For remote audio, enable `music.allowCrossOriginAnalysis: true` in `js/config.js` only if the remote host returns a suitable `Access-Control-Allow-Origin` header for your site. When this setting is disabled, remote tracks still play normally and use the animated visual fallback. If enabled without CORS permission, the browser may block remote playback.
 
 Browsers commonly block autoplay. Visitors must press Play once.
 
