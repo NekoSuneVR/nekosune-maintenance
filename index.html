@@ -12,6 +12,7 @@
   <script src="js/config.js" defer></script>
   <script src="js/music-player.js" defer></script>
   <script src="js/health-check.js" defer></script>
+  <script src="js/domain-overview.js" defer></script>
   <script src="js/maintenance.js" defer></script>
 </head>
 <body>
@@ -54,7 +55,7 @@
         <div class="panel-heading"><div><p class="eyebrow">AUDIO EXPERIENCE</p><h2>While you wait</h2></div><span class="panel-icon">♫</span></div>
         <div class="track-info"><div class="album-art" id="album-art"><span>NS</span></div><div class="track-copy"><strong id="track-title">Loading playlist…</strong><span id="track-artist">NekoSuneVR</span></div><span class="track-count" id="track-count">— / —</span></div>
         <canvas class="audio-visualizer" id="audio-visualizer" height="84" aria-label="Music visualiser"></canvas>
-        <div class="visualizer" id="visualizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="visualizer audio-spectrum" id="visualizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="track-progress"><span id="current-time">0:00</span><input id="track-seek" type="range" min="0" max="1000" value="0" aria-label="Seek through track"><span id="duration-time">0:00</span></div>
         <div class="player-controls">
           <button class="icon-button" id="previous-track" type="button" aria-label="Previous track" title="Previous track">|◀</button>
