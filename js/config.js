@@ -57,6 +57,8 @@ window.MAINTENANCE_CONFIG = {
     enabled: true,
     volume: 0.22,
     repeat: "all",
+    libraryEndpoint: "/api/audio-library",
+    refreshMs: 300000,
     playlist: [
       { title: "A Year Ago", artist: "NEFFEX", url: "/audios/A%20Year%20Ago%20-%20NEFFEX.mp3" },
       { title: "Addict", artist: "NEFFEX", url: "/audios/Addict%20-%20NEFFEX.mp3" },
