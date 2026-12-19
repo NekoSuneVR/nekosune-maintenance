@@ -94,8 +94,22 @@
       else index = Math.min(index, tracks.length - 1);
       if (initial || !currentStillExists) showTrack();
       else {
+        const activeTrack = tracks[index];
         $("track-count").textContent = (index + 1) + " / " + tracks.length;
-        updateMediaSession(tracks[index]);
+        title.textContent = activeTrack.title || "Untitled track";
+        artist.textContent = [activeTrack.artist, activeTrack.album].filter(Boolean).join(" · ") || "NoxivyaVT Audio Library";
+        updateMediaSession(activeTrack);
+        const art = $("album-art");
+        const image = art.querySelector("img");
+        if (activeTrack.cover && image && image.src !== new URL(activeTrack.cover, location.href).href) image.src = activeTrack.cover;
+        else if (activeTrack.cover && !image) {
+          const cover = document.createElement("img");
+          cover.src = activeTrack.cover;
+          cover.alt = (activeTrack.album || activeTrack.title || "Album") + " cover";
+          cover.loading = "lazy";
+          cover.onerror = () => { art.replaceChildren(); const fallback = document.createElement("span"); fallback.textContent = "NE"; art.append(fallback); };
+          art.replaceChildren(cover);
+        }
       }
       if (initial || previousCount !== tracks.length) {
         note.textContent = tracks.length + " tracks loaded from the live NoxivyaVT audio library.";
