@@ -12,7 +12,9 @@
   const shuffleButton = $("shuffle-toggle"), repeatButton = $("repeat-toggle");
   const seek = $("track-seek"), note = $("music-note");
   const canvas = $("audio-visualizer"), ctx = canvas?.getContext("2d");
-  const fallbackTracks = (config.playlist || []).filter(track => track.url && (/^https:\/\//i.test(track.url) || track.url.startsWith("/audios/")));
+  const audioBaseUrl = config.audioBaseUrl || "https://noxivyavt.site";
+  const resolveMediaUrl = value => new URL(value, audioBaseUrl).href;
+  const fallbackTracks = (config.playlist || []).filter(track => track.url && (/^https:\/\//i.test(track.url) || track.url.startsWith("/audios/"))).map(track => ({ ...track, url: resolveMediaUrl(track.url) }));
   let tracks = [...fallbackTracks];
   let index = 0, shuffle = false, repeat = config.repeat || "all", seeking = false;
   let audioContext = null, analyser = null, source = null, animationFrame = 0;
@@ -80,9 +82,9 @@
           title: String(track.title || track.id || "Untitled track"),
           artist: String(track.artist || "NoxivyaVT"),
           album: String(track.album || ""),
-          cover: typeof track.cover === "string" && track.cover.startsWith("/") ? track.cover : null,
+          cover: typeof track.cover === "string" && track.cover.startsWith("/") ? resolveMediaUrl(track.cover) : null,
           src: track.src,
-          url: track.src
+          url: resolveMediaUrl(track.src)
         }));
       if (!discovered.length) throw new Error("Audio library returned no playable tracks");
       const previousCount = tracks.length;
@@ -134,6 +136,15 @@
   }
 
   function setupAudioLink() {
+    // Cross-origin media routed through Web Audio can be muted by browser CORS
+    // protections. Let the native audio element play those URLs directly.
+    try {
+      const mediaOrigin = new URL(audio.currentSrc || audio.src, location.href).origin;
+      if (mediaOrigin !== location.origin) {
+        resetAudioLinkCss();
+        return;
+      }
+    } catch { return; }
     if (audioContext || !(window.AudioContext || window.webkitAudioContext)) return;
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
