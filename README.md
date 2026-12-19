@@ -32,27 +32,19 @@ Edit the corresponding messages, progress percentage, and last-updated text.
 
 The player uses the same `public/audios` library from the `NoxivyaVTSite` branch of `nekowebsite`. The maintenance Nginx deployment proxies `/audios/` to `https://noxivyavt.site/audios/`, keeping playback same-origin for real AudioLink analysis. The complete playlist is maintained in `js/config.js`.
 
-```js
-music: {
-  enabled: true,
-  volume: 0.45,
-  allowCrossOriginAnalysis: true,
-  playlist: [
-    { title: "Track One", artist: "Artist", url: "https://audio.example.com/track-one.mp3" },
-    { title: "Track Two", artist: "Artist", url: "https://audio.example.com/track-two.mp3" }
-  ]
-}
-```
+The complete 39-track NEFFEX playlist is already configured in `js/config.js`. Track URLs use the same-origin `/audios/` path; do not replace them with direct cross-origin URLs unless the audio host explicitly permits CORS analysis.
+
+The maintenance Nginx configuration reverse-proxies that path to `https://noxivyavt.site/audios/`. This is important: it lets the browser play the music and lets Web Audio read the spectrum for the real-time AudioLink effects without relying on cross-origin CORS headers.
+
+
 
 The maintenance page includes the 39 MP3 tracks from `NekoSuneVR/nekowebsite` on branch `NoxivyaVTSite`, served from `https://noxivyavt.site/audios/`. The player supports repeat off, repeat playlist and repeat current track, plus shuffle.
 
 Supported formats depend on the browser and host; MP3, OGG and WAV are widely supported. A URL must point directly to an audio file or compatible audio stream, not a normal webpage or share page.
 
-### Audio visualiser and CORS
+### Audio visualiser and AudioLink
 
-The AudioLink analyser uses the browser Web Audio API. The audio host must allow cross-origin access with an appropriate `Access-Control-Allow-Origin` response header when the maintenance page is served from a different origin. The current configuration enables anonymous CORS analysis for the NoxivyaVT audio host. If the audio server does not return that header, the browser can block the audio request; configure CORS on the audio host or serve the maintenance page from the same origin. Browsers commonly block autoplay, so visitors must press Play once.
-
-Browsers commonly block autoplay. Visitors must press Play once.
+The player ports the NoxivyaVT website's browser-side AudioLink mechanism: four frequency bands, adaptive gain, adaptive noise floors and peaks, spectral-flux beat detection, transient impulses, bass pulses, smoothed energy and reactive page lighting. Audio is served through the included same-origin Nginx `/audios/` proxy, so the analyser does not depend on third-party CORS headers.
 
 ### AudioLink scope
 
@@ -80,7 +72,7 @@ This repository now includes a ready-to-run static Nginx deployment:
 From the repository's `deployment` directory, run:
 
 ```bash
-docker compose up -d
+docker compose up -d --force-recreate
 ```
 
 This serves the maintenance site on port `8088` of the Docker host. Make sure the NPM container can reach that host and port. If NPM and the maintenance container share a Docker network, you can instead use the container name `nekosune-maintenance` and port `80`; attach both containers to the same network.
