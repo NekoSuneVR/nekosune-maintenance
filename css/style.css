@@ -76,3 +76,11 @@ h2 { margin: 0; font-size: 19px; letter-spacing: -.025em; }
 .footer { display: flex; justify-content: space-between; gap: 16px; padding: 23px 4px 0; color: #62746a; font-size: 10px; }
 @media (max-width: 760px) { .hero-card { min-height: 420px; align-items: flex-start; }.hero-content { width: 100%; }.hero-art { width: 240px; height: 240px; right: -45px; top: auto; bottom: -75px; transform: none; opacity: .38; }.core { inset: 70px; }.core-inner { width: 48px; height: 48px; }.orbit { inset: 20px; }.orbit-b { inset: 40px 5px; }.art-label { display: none; }.lower-grid { grid-template-columns: 1fr; } }
 @media (max-width: 460px) { .page-shell { width: min(100% - 26px, 1120px); padding-top: 18px; }.topbar { margin-bottom: 18px; }.topbar-label { font-size: 8px; }.hero-card { padding: 26px 22px; }.notice-meta { gap: 22px; }.notice-meta strong { font-size: 10px; }.panel { padding: 22px; }.footer { font-size: 9px; } }
+
+.domain-value { color: var(--green-bright); overflow-wrap: anywhere; text-align: right; }
+.overview-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.origin-label { color: #71857a; font-size: 9px; overflow-wrap: anywhere; }
+.refresh-button { padding: 8px 11px; border: 1px solid rgba(112,245,162,.24); border-radius: 9px; background: rgba(112,245,162,.07); color: var(--green-bright); font-size: 10px; cursor: pointer; transition: background .2s, transform .2s; }
+.refresh-button:hover { background: rgba(112,245,162,.16); transform: translateY(-1px); }
+.audio-spectrum { min-height: 38px; }
+.audio-spectrum i { transition: height .07s linear, opacity .07s linear; }
