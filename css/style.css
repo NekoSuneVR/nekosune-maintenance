@@ -141,3 +141,5 @@ body.visual-mode .hero-card { box-shadow:0 0 55px rgba(42,220,112,.12),0 24px 80
 body.visual-mode .audio-visualizer { box-shadow:0 0 25px rgba(112,245,162,.1); }
 @media(max-width:760px) { .topbar-actions { gap:8px; }.host-details { gap:12px; } }
 @media(max-width:460px) { .topbar-actions { align-items:flex-end; flex-direction:column; }.topbar-label { font-size:8px; } }
+
+#volume-value{min-width:32px;color:#82978b;font-size:9px;text-align:right}
