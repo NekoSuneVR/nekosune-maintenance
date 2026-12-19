@@ -73,38 +73,44 @@ healthChecks: {
 
 The website check is dynamic and uses the current page URL regardless of the `website` setting. Configure the API endpoint only if you have a real health endpoint. Cross-origin API endpoints may need CORS enabled.
 
-## 4. Host behind Nginx Proxy Manager
+## 4. Nginx Proxy Manager: show maintenance on HTTP and HTTPS
 
-Nginx Proxy Manager is the reverse proxy; it does not normally store and serve this multi-file website by itself. Run a small static web server (such as an Nginx container) with this folder mounted as its web root, then point an NPM Proxy Host at that container.
+**Important:** GitHub Pages and the iframe cannot change which upstream Nginx Proxy Manager sends a visitor to. If HTTP shows the maintenance page but HTTPS shows your normal website, the HTTPS Proxy Host is still forwarding to the normal website. The fix must be applied to the NPM Proxy Host for that domain.
 
-Example Docker Compose file (save as `compose.yaml` beside the project folder):
+This repository now includes a ready-to-run static Nginx deployment:
 
-```yaml
-services:
-  maintenance:
-    image: nginx:alpine
-    container_name: nekosune-maintenance
-    restart: unless-stopped
-    ports:
-      - "8088:80"
-    volumes:
-      - ./nekosune-maintenance:/usr/share/nginx/html:ro
-```
+- `deployment/compose.yaml`
+- `deployment/nginx-maintenance.conf`
 
-Start it:
+### Start the maintenance upstream
+
+From the repository's `deployment` directory, run:
 
 ```bash
 docker compose up -d
 ```
 
-In Nginx Proxy Manager, create a Proxy Host:
-- Domain Names: your maintenance subdomain
-- Scheme: `http`
-- Forward Hostname / IP: the Docker host address reachable by NPM
-- Forward Port: `8088`
-- Request or select an SSL certificate and enable Force SSL
+This serves the maintenance site on port `8088` of the Docker host. Make sure the NPM container can reach that host and port. If NPM and the maintenance container share a Docker network, you can instead use the container name `nekosune-maintenance` and port `80`; attach both containers to the same network.
 
-If NPM and the website container share a Docker network, you can proxy to the container name `nekosune-maintenance` and port `80`.
+### Route the domain through maintenance mode
+
+In Nginx Proxy Manager:
+
+1. Open **Hosts → Proxy Hosts** and edit the Proxy Host for the affected domain.
+2. Set **Forward Hostname / IP** to the Docker host address reachable by NPM (or `nekosune-maintenance` on a shared Docker network).
+3. Set **Scheme** to `http` and **Forward Port** to `8088` (or `80` on a shared Docker network).
+4. Save the Proxy Host.
+5. Open its **SSL** tab. Keep the certificate selected and **Force SSL** enabled if you want visitors redirected to HTTPS.
+6. Save, then test both `http://yourdomain.example` and `https://yourdomain.example`.
+
+NPM terminates the visitor's HTTPS connection and proxies to the maintenance container over HTTP. This is normal: the visitor still gets HTTPS, while the internal upstream uses HTTP.
+
+**When maintenance is over:** edit the same Proxy Host and restore its original application upstream. If you need to switch often, keep a note of the original hostname/IP, scheme and port before changing them.
+
+### If you use the GitHub Pages iframe
+
+The iframe can display the parent domain, but it cannot take over the parent domain's HTTPS routing. You must configure the NPM Proxy Host for the parent domain as described above. The iframe embed is suitable for a separate maintenance landing page, not as a substitute for changing the HTTPS Proxy Host's upstream.
+
 
 ## Notes
 
