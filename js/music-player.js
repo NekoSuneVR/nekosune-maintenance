@@ -28,7 +28,7 @@
   function showTrack() {
     if (!tracks.length) {
       title.textContent = "No music configured";
-      artist.textContent = "Add HTTPS audio URLs in js/config.js";
+      artist.textContent = "Add audio tracks in js/config.js";
       note.textContent = "The audio library could not be loaded.";
       playButton.disabled = true;
       return;
@@ -219,7 +219,7 @@
       note.textContent="AudioLink active · Live bass, low-mid, high-mid and treble response.";
       cancelAnimationFrame(animationFrame);animate();
     }catch{
-      note.textContent="Playback could not start. Check that noxivyavt.site allows cross-origin audio (CORS) for AudioLink analysis.";
+      note.textContent="Playback could not start. Check that the Nginx /audios/ proxy can reach noxivyavt.site.";
       pause();
     }
   }
@@ -282,7 +282,7 @@
     else pause();
   });
   audio.addEventListener("error",()=>{
-    note.textContent="This track could not be loaded. Check the audio URL and CORS response from noxivyavt.site.";
+    note.textContent="This track could not be loaded. Check the Nginx /audios/ proxy and the track URL.";
     pause();
   });
   if("mediaSession" in navigator){
