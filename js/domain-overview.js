@@ -7,7 +7,7 @@
   // then an optional ?parentHost= override, and finally this page's host.
   const validHost = value => typeof value === "string" &&
     value.length <= 253 &&
-    /^[a-z0-9.-]+(?::\\d{1,5})?$/i.test(value) &&
+    /^[a-z0-9.-]+(?::[0-9]{1,5})?$/i.test(value) &&
     !value.includes("..");
 
   function getParentContext() {
