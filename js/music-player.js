@@ -13,7 +13,13 @@
   const seek = $("track-seek"), note = $("music-note");
   const canvas = $("audio-visualizer"), ctx = canvas?.getContext("2d");
   const audioBaseUrl = config.audioBaseUrl || "https://noxivyavt.site";
-  const resolveMediaUrl = value => new URL(value, audioBaseUrl).href;
+  // Use the maintenance host proxy for NoxivyaVT media. Keeping audio same-origin
+  // is required for Web Audio analyser access (AudioLink) and cover requests.
+  const resolveMediaUrl = value => {
+    const parsed = new URL(value, audioBaseUrl);
+    if (parsed.hostname === new URL(audioBaseUrl).hostname) return parsed.pathname + parsed.search + parsed.hash;
+    return parsed.href;
+  };
   const fallbackTracks = (config.playlist || []).filter(track => track.url && (/^https:\/\//i.test(track.url) || track.url.startsWith("/audios/"))).map(track => ({ ...track, url: resolveMediaUrl(track.url) }));
   let tracks = [...fallbackTracks];
   let index = 0, shuffle = false, repeat = config.repeat || "all", seeking = false;
