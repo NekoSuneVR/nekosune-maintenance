@@ -302,14 +302,25 @@
   async function play() {
     if(!tracks.length)return;
     try{
+      // Start the media element first. AudioContext resume is best-effort and
+      // must never prevent ordinary playback when a browser rejects it.
       setupAudioLink();
-      if(audioContext?.state==="suspended")await audioContext.resume();
+      const resumeAudio = audioContext?.state === "suspended"
+        ? audioContext.resume().catch(() => null)
+        : Promise.resolve();
       await audio.play();
+      await resumeAudio;
       playButton.textContent="Ⅱ";playButton.setAttribute("aria-label","Pause music");
-      note.textContent="AudioLink active · Live bass, low-mid, high-mid and treble response.";
+      note.textContent=audioLink
+        ? "AudioLink active · Live bass, low-mid, high-mid and treble response."
+        : "Music playing · AudioLink analysis is unavailable for this audio connection.";
       cancelAnimationFrame(animationFrame);animate();
-    }catch{
-      note.textContent="Playback could not start. Check that the Nginx /audios/ proxy can reach noxivyavt.site.";
+    }catch(error){
+      const mediaError = audio.error;
+      const details = mediaError
+        ? "Media error " + mediaError.code + (mediaError.message ? ": " + mediaError.message : "")
+        : (error?.message || "Unknown playback error");
+      note.textContent="Playback failed · " + details + " · Requested: " + (audio.currentSrc || audio.src);
       pause();
     }
   }
