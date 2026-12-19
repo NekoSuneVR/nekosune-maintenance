@@ -1,11 +1,57 @@
 (() => {
   const $ = id => document.getElementById(id);
   const startedAt = Date.now();
-  const host = location.host || "Local preview";
-  $("host-value").textContent = host;
-  $("web-host").textContent = host;
-  $("protocol-value").textContent = location.protocol.replace(":", "").toUpperCase();
-  $("footer-host").textContent = "Serving " + host;
+
+  // Cross-origin iframes cannot inspect window.parent.location. Use an
+  // explicit parent message when available, then the browser referrer,
+  // then an optional ?parentHost= override, and finally this page's host.
+  const validHost = value => typeof value === "string" &&
+    value.length <= 253 &&
+    /^[a-z0-9.-]+(?::\\d{1,5})?$/i.test(value) &&
+    !value.includes("..");
+
+  function getParentContext() {
+    const params = new URLSearchParams(location.search);
+    const queryHost = params.get("parentHost");
+    if (validHost(queryHost)) {
+      return { host: queryHost, protocol: params.get("parentProtocol") || "https:" };
+    }
+
+    if (document.referrer) {
+      try {
+        const referrer = new URL(document.referrer);
+        if (referrer.origin !== location.origin) {
+          return { host: referrer.host, protocol: referrer.protocol };
+        }
+      } catch {}
+    }
+
+    return { host: location.host || "Local preview", protocol: location.protocol };
+  }
+
+  let parentContext = getParentContext();
+
+  function renderHost() {
+    $("host-value").textContent = parentContext.host;
+    $("web-host").textContent = parentContext.host;
+    $("protocol-value").textContent = parentContext.protocol.replace(":", "").toUpperCase();
+    $("footer-host").textContent = "Embedded on " + parentContext.host;
+  }
+
+  renderHost();
+
+  // Optional, reliable integration for parent pages that send their host.
+  window.addEventListener("message", event => {
+    if (event.source !== window.parent || !event.data ||
+        event.data.type !== "nekosune-maintenance:parent-context" ||
+        !validHost(event.data.host)) return;
+
+    parentContext = {
+      host: event.data.host,
+      protocol: event.data.protocol === "http:" ? "http:" : "https:"
+    };
+    renderHost();
+  });
 
   const duration = ms => {
     const seconds = Math.floor(ms / 1000), h = Math.floor(seconds / 3600);
@@ -25,6 +71,8 @@
     indicator.className = "service-indicator";
     const start = performance.now();
     try {
+      // This checks the maintenance page itself. The displayed host above
+      // identifies the website embedding this page.
       const response = await fetch(location.href, { method:"GET", cache:"no-store", credentials:"same-origin" });
       if (!response.ok) throw new Error("HTTP " + response.status);
       state.textContent = "Operational";
