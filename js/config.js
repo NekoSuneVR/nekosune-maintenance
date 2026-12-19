@@ -57,6 +57,7 @@ window.MAINTENANCE_CONFIG = {
     enabled: true,
     volume: 0.22,
     repeat: "all",
+    audioBaseUrl: "https://noxivyavt.site",
     libraryEndpoint: "/api/audio-library",
     refreshMs: 300000,
     playlist: [
