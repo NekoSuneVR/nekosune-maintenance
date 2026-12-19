@@ -43,7 +43,7 @@
     } else {
       const span = document.createElement("span"); span.textContent = "NS"; art.append(span);
     }
-    audio.crossOrigin = track.cors ? "anonymous" : null;
+    audio.crossOrigin = config.allowCrossOriginAnalysis ? "anonymous" : null;
     audio.src = track.url;
     audio.load();
     seek.value = "0";
@@ -55,7 +55,7 @@
     if (audioContext || !(window.AudioContext || window.webkitAudioContext)) return;
     const track = tracks[index];
     const sameOrigin = new URL(track.url, location.href).origin === location.origin;
-    if (!sameOrigin && !track.cors) return;
+    if (!tracks.every(item => new URL(item.url, location.href).origin === location.origin || config.allowCrossOriginAnalysis)) return;
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       audioContext = new AudioContextClass();
