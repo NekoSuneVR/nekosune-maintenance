@@ -58,11 +58,6 @@
   }
 
   $("refresh-status")?.addEventListener("click", check);
-  $("visual-mode")?.addEventListener("click", event => {
-    const enabled = document.body.classList.toggle("visual-mode");
-    event.currentTarget.setAttribute("aria-pressed", String(enabled));
-    event.currentTarget.textContent = enabled ? "✦ Visual mode on" : "✦ Visual mode";
-  });
   check();
   window.setInterval(() => {
     if ($("session-value")) $("session-value").textContent = formatDuration(Date.now() - startedAt);
