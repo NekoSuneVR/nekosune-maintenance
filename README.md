@@ -8,9 +8,10 @@ A standalone, responsive maintenance and service-status page with a playlist pla
 - Live website check against the exact page/domain currently being visited.
 - Current hostname, protocol, browser response time and visitor session timer.
 - Optional API/service health check.
-- Playlist controls, previous/next, volume, mute, seek and shuffle.
-- Automatic next-track playback; after the final track, playback wraps to the first track.
-- Audio-reactive spectrum visualiser for same-origin audio or remote tracks explicitly marked as CORS-enabled. Other remote audio uses a lightweight animated visual fallback.
+- Full 39-track NEFFEX library from the NoxivyaVT website.
+- Playlist controls, previous/next, volume, mute, seek, shuffle and repeat off/all/one.
+- AudioLink-compatible four-band analysis (bass, low-mid, high-mid and treble), adaptive gain, spectral-flux beat detection and bass-pulse response.
+- Live audio-reactive page lighting and spectrum visualiser.
 - Optional visual mode and responsive dark/neon-green layout.
 
 ## 1. Configure the page
@@ -35,6 +36,7 @@ Add direct HTTPS audio URLs to `music.playlist` in `js/config.js`:
 music: {
   enabled: true,
   volume: 0.45,
+  allowCrossOriginAnalysis: true,
   playlist: [
     { title: "Track One", artist: "Artist", url: "https://audio.example.com/track-one.mp3" },
     { title: "Track Two", artist: "Artist", url: "https://audio.example.com/track-two.mp3" }
@@ -42,36 +44,27 @@ music: {
 }
 ```
 
-The player automatically advances when a track ends. It wraps from the final playlist entry back to the first. Shuffle is available in the player controls.
+The maintenance page includes the 39 MP3 tracks from `NekoSuneVR/nekowebsite` on branch `NoxivyaVTSite`, served from `https://noxivyavt.site/audios/`. The player supports repeat off, repeat playlist and repeat current track, plus shuffle.
 
 Supported formats depend on the browser and host; MP3, OGG and WAV are widely supported. A URL must point directly to an audio file or compatible audio stream, not a normal webpage or share page.
 
 ### Audio visualiser and CORS
 
-The page can read the live audio spectrum when the audio file is hosted on the same origin as this page. For remote audio, enable `music.allowCrossOriginAnalysis: true` in `js/config.js` only if the remote host returns a suitable `Access-Control-Allow-Origin` header for your site. When this setting is disabled, remote tracks still play normally and use the animated visual fallback. If enabled without CORS permission, the browser may block remote playback.
+The AudioLink analyser uses the browser Web Audio API. The audio host must allow cross-origin access with an appropriate `Access-Control-Allow-Origin` response header when the maintenance page is served from a different origin. The current configuration enables anonymous CORS analysis for the NoxivyaVT audio host. If the audio server does not return that header, the browser can block the audio request; configure CORS on the audio host or serve the maintenance page from the same origin. Browsers commonly block autoplay, so visitors must press Play once.
 
 Browsers commonly block autoplay. Visitors must press Play once.
 
-### VRChat AudioLink note
+### AudioLink scope
 
-This page's visualiser is AudioLink-inspired and reacts to audio in the browser when browser security permits it. It does **not** transmit audio data into a VRChat world or drive VRChat AudioLink shaders. Actual VRChat AudioLink integration requires an AudioLink-enabled Unity world/avatar setup; a standalone webpage cannot connect to those shaders by itself.
+This ports the NoxivyaVT website's browser-side AudioLink mechanism and visual response. It reacts to the music playing in this webpage; it does **not** transmit audio into a VRChat world or drive VRChat AudioLink shaders.
 
-## 3. Live host and service status
+## 3. Live host status
 
 The Website row automatically checks the page's current URL and displays the hostname being visited. It does not assume a fixed domain, so the same files can be hosted at domains such as `distro.nekosunevr.co.uk` without changing the site configuration.
 
 The response time is measured by the visitor's browser fetching the current page. It is not server CPU, RAM, disk, bandwidth or infrastructure telemetry. A browser-side failure can also be caused by the visitor's connection.
 
-The API / Services row remains "Not configured" until you provide an endpoint in `js/config.js`:
-
-```js
-healthChecks: {
-  website: { enabled: true, url: "/" },
-  api: { enabled: true, url: "https://api.example.com/health" }
-}
-```
-
-The website check is dynamic and uses the current page URL regardless of the `website` setting. Configure the API endpoint only if you have a real health endpoint. Cross-origin API endpoints may need CORS enabled.
+The website check is dynamic and uses the current page URL regardless of the `website` setting.
 
 ## 4. Nginx Proxy Manager: show maintenance on HTTP and HTTPS
 
