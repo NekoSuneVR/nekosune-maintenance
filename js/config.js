@@ -51,12 +51,13 @@ window.MAINTENANCE_CONFIG = {
     }
   },
   healthChecks: {
-    website: { enabled: false, url: "/" },
+    website: { enabled: true, url: "/" },
     api: { enabled: false, url: "" }
   },
   music: {
     enabled: true,
     volume: 0.45,
+    allowCrossOriginAnalysis: false, // Set true only when the audio host sends Access-Control-Allow-Origin for this site.
     playlist: [
       { title: "A year ago", artist: "NEFFEX", url: "https://noxivyavt.site/audios/A%20Year%20Ago%20-%20NEFFEX.mp3" },
       { title: "As You Fade Away", artist: "NEFFEX", url: "https://noxivyavt.site/audios/As%20You%20Fade%20Away%20-%20NEFFEX.mp3" },
