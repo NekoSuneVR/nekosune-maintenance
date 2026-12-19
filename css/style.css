@@ -186,3 +186,54 @@ html[data-audiolink="active"] .play-button {
 }
 
 #repeat-toggle.active { color:var(--green-bright); text-shadow:0 0 12px var(--green); }
+
+
+/* NoxivyaVT AudioLink: reactive four-band music visual response. */
+:root {
+  --al-bass: 0; --al-low: 0; --al-mid: 0; --al-treble: 0;
+  --al-bass-filtered: 0; --al-low-filtered: 0; --al-mid-filtered: 0; --al-treble-filtered: 0;
+  --al-energy: 0; --al-glow: 0; --al-bass-pulse: 0; --al-hue: 145;
+}
+body::after {
+  content: ""; position: fixed; inset: -8%; z-index: 0; pointer-events: none;
+  opacity: calc(var(--al-energy) * .025 + var(--al-bass-pulse) * .24);
+  background:
+    radial-gradient(circle at 14% 16%, rgba(112,245,162,calc(.08 + var(--al-bass-pulse) * .32)),transparent 35%),
+    radial-gradient(circle at 86% 12%, rgba(34,211,238,calc(.05 + var(--al-treble) * .14)),transparent 34%),
+    radial-gradient(circle at 78% 82%, rgba(168,85,247,calc(.04 + var(--al-mid) * .13)),transparent 36%);
+  filter: blur(calc(22px + var(--al-glow) * 32px));
+  transform: scale(calc(1 + var(--al-bass-pulse) * .012));
+}
+.hero-card {
+  border-color: rgba(112,245,162,calc(.13 + var(--al-energy) * .2));
+  box-shadow: 0 24px calc(80px + var(--al-glow) * 28px) rgba(0,0,0,.25),
+    0 0 calc(12px + var(--al-bass-pulse) * 28px) rgba(112,245,162,calc(.025 + var(--al-bass-pulse) * .16));
+}
+.hero-card .core {
+  transform: scale(calc(1 + var(--al-bass-pulse) * .055));
+  box-shadow: 0 0 calc(65px + var(--al-glow) * 36px) rgba(42,220,112,calc(.15 + var(--al-bass-pulse) * .2)),
+    inset 0 0 calc(35px + var(--al-energy) * 22px) rgba(112,245,162,.12);
+}
+.music-panel {
+  border-color: rgba(112,245,162,calc(.13 + var(--al-energy) * .2));
+  box-shadow: 0 16px 45px rgba(0,0,0,.16),
+    0 0 calc(12px + var(--al-glow) * 26px) rgba(112,245,162,calc(.025 + var(--al-bass-pulse) * .12));
+}
+.album-art {
+  transform: scale(calc(1 + var(--al-bass-pulse) * .04));
+  box-shadow: 0 0 calc(8px + var(--al-bass-pulse) * 20px) rgba(112,245,162,calc(.08 + var(--al-bass-pulse) * .2));
+}
+.play-button {
+  transform: scale(calc(1 + var(--al-bass-pulse) * .045));
+  box-shadow: 0 0 calc(10px + var(--al-bass-pulse) * 22px) rgba(112,245,162,calc(.1 + var(--al-bass-pulse) * .22));
+}
+html[data-audiolink="active"] .ambient-one {
+  opacity: calc(.13 + var(--al-energy) * .08 + var(--al-bass-pulse) * .2);
+  transform: scale(calc(1 + var(--al-bass-pulse) * .08));
+}
+html[data-audiolink="active"] .ambient-two {
+  opacity: calc(.13 + var(--al-energy) * .07 + var(--al-treble) * .1);
+}
+@media (prefers-reduced-motion: reduce) {
+  body::after, .hero-card, .hero-card .core, .music-panel, .album-art, .play-button { transition: none; }
+}
