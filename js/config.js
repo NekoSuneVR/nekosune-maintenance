@@ -51,8 +51,7 @@ window.MAINTENANCE_CONFIG = {
     }
   },
   healthChecks: {
-    website: { enabled: true, url: "/" },
-    api: { enabled: false, url: "" }
+    website: { enabled: true, url: "/" }
   },
   music: {
     enabled: true,
