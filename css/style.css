@@ -143,3 +143,44 @@ body.visual-mode .audio-visualizer { box-shadow:0 0 25px rgba(112,245,162,.1); }
 @media(max-width:460px) { .topbar-actions { align-items:flex-end; flex-direction:column; }.topbar-label { font-size:8px; } }
 
 #volume-value{min-width:32px;color:#82978b;font-size:9px;text-align:right}
+
+
+/* NoxivyaVT AudioLink response: live four-band analysis drives the page glow. */
+:root {
+  --al-bass:0; --al-low:0; --al-mid:0; --al-treble:0;
+  --al-bass-filtered:0; --al-low-filtered:0; --al-mid-filtered:0; --al-treble-filtered:0;
+  --al-energy:0; --al-glow:0; --al-bass-pulse:0; --al-hue:270;
+  --al-auto-gain:1;
+}
+html[data-audiolink="active"] body::after {
+  content:""; position:fixed; inset:-8vmax; z-index:0; pointer-events:none;
+  opacity:calc(var(--al-energy)*.08 + var(--al-bass-pulse)*.34);
+  background:
+    radial-gradient(circle at 18% 18%,rgba(112,245,162,calc(var(--al-bass-pulse)*.42)),transparent 30%),
+    radial-gradient(circle at 82% 22%,rgba(34,211,238,calc(var(--al-treble)*.11)),transparent 27%),
+    radial-gradient(circle at 54% 82%,rgba(129,140,248,calc(var(--al-mid)*.1)),transparent 34%);
+  filter:blur(calc(24px + var(--al-glow)*38px)) saturate(calc(1 + var(--al-bass-pulse)*.35));
+  transform:scale(calc(1 + var(--al-bass-pulse)*.018));
+  transition:opacity 80ms linear;
+}
+html[data-audiolink="active"] .hero-card {
+  border-color:rgba(112,245,162,calc(.13 + var(--al-energy)*.2 + var(--al-bass-pulse)*.18));
+  box-shadow:0 24px calc(80px + var(--al-glow)*28px) rgba(0,255,120,calc(.08 + var(--al-bass-pulse)*.13)),inset 0 1px rgba(255,255,255,.025);
+}
+html[data-audiolink="active"] .panel {
+  border-color:rgba(116,255,166,calc(.13 + var(--al-energy)*.15 + var(--al-bass-pulse)*.12));
+  box-shadow:0 16px 45px rgba(0,0,0,.16),0 0 calc(12px + var(--al-glow)*28px) rgba(112,245,162,calc(.025 + var(--al-energy)*.06)),0 0 calc(8px + var(--al-bass-pulse)*30px) rgba(34,211,238,calc(.015 + var(--al-bass-pulse)*.08));
+}
+html[data-audiolink="active"] .album-art {
+  transform:scale(calc(1 + var(--al-bass-pulse)*.035));
+  box-shadow:0 0 calc(8px + var(--al-bass-pulse)*18px) rgba(112,245,162,calc(.08 + var(--al-bass-pulse)*.18));
+}
+html[data-audiolink="active"] .play-button {
+  transform:scale(calc(1 + var(--al-bass-pulse)*.05));
+  box-shadow:0 0 calc(10px + var(--al-bass-pulse)*18px) rgba(112,245,162,calc(.12 + var(--al-bass-pulse)*.24));
+}
+@media(prefers-reduced-motion:reduce) {
+  html[data-audiolink="active"] body::after,
+  html[data-audiolink="active"] .album-art,
+  html[data-audiolink="active"] .play-button { transform:none; transition:none; }
+}
