@@ -1,7 +1,7 @@
 /*
  * Site configuration. Edit this file to customise the page.
  * Music URLs must be direct HTTPS audio-file or stream URLs.
- * The audio player does not require CORS because it does not analyse audio through Web Audio.
+ * Same-origin audio supports live spectrum analysis. Remote audio needs CORS enabled on its host for analysis; playback itself may still work without it.
  */
 window.MAINTENANCE_CONFIG = {
   mode: "maintenance", // maintenance | outage | degraded | recovery | offline
@@ -57,7 +57,6 @@ window.MAINTENANCE_CONFIG = {
   music: {
     enabled: true,
     volume: 0.45,
-    allowCrossOriginAnalysis: false, // Set true only when the audio host sends Access-Control-Allow-Origin for this site.
     playlist: [
       { title: "A year ago", artist: "NEFFEX", url: "https://noxivyavt.site/audios/A%20Year%20Ago%20-%20NEFFEX.mp3" },
       { title: "As You Fade Away", artist: "NEFFEX", url: "https://noxivyavt.site/audios/As%20You%20Fade%20Away%20-%20NEFFEX.mp3" },
