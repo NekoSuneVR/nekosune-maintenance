@@ -29,9 +29,9 @@ Edit the corresponding messages, progress percentage, and last-updated text.
 
 ## 2. Configure music
 
-The maintenance player uses the 39 MP3 tracks in `public/audios` from `NekoSuneVR/nekowebsite`, branch `NoxivyaVTSite`. The playlist and track labels are configured in `js/config.js`.
+The maintenance player loads its playlist live from `/api/audio-library`, which is proxied to `https://noxivyavt.site/api/audio-library`. The API scans the NoxivyaVT website's `public/audios` directory and returns each file's ID, source URL, title, artist, album and embedded cover URL. New audio files appear automatically on the next refresh; the player checks every five minutes and whenever the page regains focus. The saved `js/config.js` playlist is only a fallback if the API is temporarily unavailable.
 
-Track URLs use same-origin paths such as `/audios/A%20Year%20Ago%20-%20NEFFEX.mp3`. The included Nginx configuration reverse-proxies `/audios/` to `https://noxivyavt.site/audios/`. This lets the browser play the music and read its live spectrum without depending on cross-origin CORS headers.
+Track URLs and embedded cover images are served through same-origin Nginx proxies: `/audios/`, `/api/audio-library`, and `/api/audio-library/cover`. This lets the browser play music, load album artwork and read its live spectrum without depending on cross-origin CORS headers.
 
 The player includes previous/next, seek, volume, mute, shuffle, and three repeat modes: off, playlist, and current track. Browsers commonly block autoplay, so visitors must press Play once.
 
